@@ -185,6 +185,8 @@ class Parser
 
     private function doParse(int $flags, bool $hasContentOnStartMarkerLine, bool $isRootNode, ?string &$context): mixed
     {
+        static $plainKeys = [];
+
         if (!$this->moveToNextLine()) {
             return null;
         }
@@ -334,12 +336,16 @@ class Parser
                 }
 
                 try {
-                    $key = str_starts_with($values['key'], '*') ? $this->parseValue($values['key'], $flags, $context) : Inline::parseScalar($values['key'], Yaml::PARSE_DATETIME_AS_STRING & $flags);
+                    $key = isset($plainKeys[$values['key']]) ? $values['key'] : (str_starts_with($values['key'], '*') ? $this->parseValue($values['key'], $flags, $context) : Inline::parseScalar($values['key'], Yaml::PARSE_DATETIME_AS_STRING & $flags));
                 } catch (ParseException $e) {
                     $e->setParsedLine($this->getRealCurrentLineNb() + 1);
                     $e->setSnippet($this->currentLine);
 
                     throw $e;
+                }
+
+                if (!isset($plainKeys[$values['key']]) && \is_string($key) && $key === $values['key'] && \strlen($key) < 64 && str_contains('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_', $key[0]) && strspn($key, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789-') === \strlen($key) && \count($plainKeys) < 2000) {
+                    $plainKeys[$key] = true;
                 }
 
                 if (!\is_string($key) && !\is_int($key)) {
