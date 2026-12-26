@@ -1550,6 +1550,50 @@ class ParserTest extends TestCase
         $this->parser->parse($yaml);
     }
 
+    #[DataProvider('providePlainMappingKeys')]
+    public function testPlainMappingKeysAreParsedConsistently(string $key, int|string|null $expected, int $flags, ?string $prime = null, int $primeFlags = 0)
+    {
+        if (null !== $prime) {
+            $this->parser->parse($prime, $primeFlags);
+        }
+
+        $yaml = "$key: value";
+        for ($i = 0; $i < 2; ++$i) {
+            if (null === $expected) {
+                try {
+                    $this->parser->parse($yaml, $flags);
+                    $this->fail('Expected a ParseException.');
+                } catch (ParseException $e) {
+                    $this->assertSame(\sprintf('Non-string keys are not supported. Quote your evaluable mapping keys instead at line 1 (near "%s").', $yaml), $e->getMessage());
+                    $this->assertSame(1, $e->getParsedLine());
+                }
+            } else {
+                $actual = $this->parser->parse($yaml, $flags);
+                $this->assertSame([$expected => 'value'], $actual);
+                if (isset($first)) {
+                    $this->assertSame($first, $actual);
+                }
+                $first = $actual;
+            }
+        }
+    }
+
+    public static function providePlainMappingKeys(): iterable
+    {
+        foreach ([0, Yaml::PARSE_CONSTANT] as $flags) {
+            foreach (['true', 'null'] as $key) {
+                yield [$key, null, $flags, "'$key': value"];
+            }
+
+            foreach (['Yes', 'e1', '_1', 'a-', 'a-b', str_repeat('a', 63), str_repeat('a', 64), 'inf', 'NAN', 'PHP_EOL', 'E_ALL'] as $key) {
+                yield [$key, $key, $flags];
+            }
+
+            yield ['2001-01-01', 978307200, $flags, '2001-01-01: value', Yaml::PARSE_DATETIME_AS_STRING];
+            yield ['2001-01-01', '2001-01-01', $flags | Yaml::PARSE_DATETIME_AS_STRING];
+        }
+    }
+
     public function testParseUnterminatedQuotedStringException()
     {
         $yaml = <<<'EOF'
