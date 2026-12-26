@@ -58,6 +58,33 @@ class CacheMetadataFactoryTest extends TestCase
         $this->assertTrue($factory->hasMetadataFor(Dummy::class));
     }
 
+    public function testMetadataCacheKeepsClassSpellingsSeparate()
+    {
+        $alias = __NAMESPACE__.'\\CacheMetadataFactoryDummyAlias';
+        class_alias(Dummy::class, $alias);
+
+        $decorated = $this->createMock(ClassMetadataFactoryInterface::class);
+        $decorated->expects($this->exactly(3))->method('getMetadataFor')->willReturnCallback(static fn ($class) => new ClassMetadata(\is_object($class) ? $class::class : $class));
+        $factory = new CacheClassMetadataFactory($decorated, new ArrayAdapter());
+
+        $metadata = $factory->getMetadataFor(Dummy::class);
+        $this->assertSame($metadata, $factory->getMetadataFor('\\'.Dummy::class));
+        $this->assertSame($metadata, $factory->getMetadataFor(new Dummy()));
+
+        foreach ([$alias, strtolower(Dummy::class)] as $class) {
+            $other = $factory->getMetadataFor($class);
+            $this->assertNotSame($metadata, $other);
+            $this->assertSame($other, $factory->getMetadataFor($class));
+        }
+
+        try {
+            $factory->getMetadataFor('Not\\Exist');
+            $this->fail('Expected an exception for a missing class.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertSame('The class or interface "Not\\Exist" does not exist.', $e->getMessage());
+        }
+    }
+
     public function testInvalidClassThrowsException()
     {
         $factory = new CacheClassMetadataFactory(new ClassMetadataFactory(new AttributeLoader()), new ArrayAdapter());

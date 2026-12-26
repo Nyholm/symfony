@@ -36,6 +36,10 @@ class CacheClassMetadataFactory implements ClassMetadataFactoryInterface
 
     public function getMetadataFor(string|object $value): ClassMetadataInterface
     {
+        if (\is_string($value) && null !== $metadata = $this->loadedClasses[$value] ?? null) {
+            return $metadata;
+        }
+
         $class = $this->getClass($value);
 
         if (isset($this->loadedClasses[$class])) {
