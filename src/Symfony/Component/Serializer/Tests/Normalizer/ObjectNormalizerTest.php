@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod as ReflectedMethod;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\PropertyAccess\Exception\InvalidTypeException;
 use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
@@ -42,7 +43,9 @@ use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 use Symfony\Component\Serializer\Exception\PartialDenormalizationException;
 use Symfony\Component\Serializer\Exception\RuntimeException;
 use Symfony\Component\Serializer\Exception\UnexpectedValueException;
+use Symfony\Component\Serializer\Mapping\AttributeMetadata;
 use Symfony\Component\Serializer\Mapping\ClassDiscriminatorFromClassMetadata;
+use Symfony\Component\Serializer\Mapping\ClassMetadata;
 use Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory;
 use Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactoryInterface;
 use Symfony\Component\Serializer\Mapping\Loader\AttributeLoader;
@@ -2421,12 +2424,12 @@ class ObjectNormalizerTest extends TestCase
             {
             }
         };
-        $metadata = new \Symfony\Component\Serializer\Mapping\ClassMetadata($object::class);
-        $metadata->addAttributeMetadata(new \Symfony\Component\Serializer\Mapping\AttributeMetadata('nested.value'));
+        $metadata = new ClassMetadata($object::class);
+        $metadata->addAttributeMetadata(new AttributeMetadata('nested.value'));
         $factory = $this->createMock(ClassMetadataFactoryInterface::class);
         $factory->expects($this->exactly(2))->method('getMetadataFor')->willReturn($metadata);
         $normalizer = new ObjectNormalizer($factory);
-        $allowed = new \ReflectionMethod(ObjectNormalizer::class, 'isAllowedAttribute');
+        $allowed = new ReflectedMethod(ObjectNormalizer::class, 'isAllowedAttribute');
         $context = ['_read_attributes' => false];
 
         $this->assertTrue($allowed->invoke($normalizer, $object::class, 'argument', null, $context));
@@ -2447,7 +2450,7 @@ class ObjectNormalizerTest extends TestCase
         class_alias($first::class, $firstClass);
         class_alias($second::class, $secondClass);
 
-        $allowed = new \ReflectionMethod(ObjectNormalizer::class, 'isAllowedAttribute');
+        $allowed = new ReflectedMethod(ObjectNormalizer::class, 'isAllowedAttribute');
         $normalizer = new ObjectNormalizer();
         $context = ['_read_attributes' => false];
 

@@ -68,6 +68,7 @@ class CacheMetadataFactoryTest extends TestCase
         $factory = new CacheClassMetadataFactory($decorated, new ArrayAdapter());
 
         $metadata = $factory->getMetadataFor(Dummy::class);
+        $this->assertSame($metadata, $factory->getMetadataFor(Dummy::class));
         $this->assertSame($metadata, $factory->getMetadataFor('\\'.Dummy::class));
         $this->assertSame($metadata, $factory->getMetadataFor(new Dummy()));
 
