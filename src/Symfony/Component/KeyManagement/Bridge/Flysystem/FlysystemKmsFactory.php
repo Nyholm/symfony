@@ -57,12 +57,12 @@ final class FlysystemKmsFactory implements KmsFactoryInterface
         $this->resettableLoaders = new \WeakMap();
     }
 
-    public function supports(Dsn $dsn): bool
+    public function supports(#[\SensitiveParameter] Dsn $dsn): bool
     {
         return \in_array($dsn->scheme, self::SCHEMES, true);
     }
 
-    public function create(Dsn $dsn): EncrypterInterface&DecrypterInterface
+    public function create(#[\SensitiveParameter] Dsn $dsn): EncrypterInterface&DecrypterInterface
     {
         if (!$this->supports($dsn)) {
             throw new UnsupportedSchemeException($dsn, self::SCHEMES);
@@ -94,7 +94,7 @@ final class FlysystemKmsFactory implements KmsFactoryInterface
         }
     }
 
-    private function buildKeyLoader(Dsn $dsn): FlysystemKeyLoader
+    private function buildKeyLoader(#[\SensitiveParameter] Dsn $dsn): FlysystemKeyLoader
     {
         $serviceId = $dsn->host;
         if (null === $serviceId || '' === $serviceId) {
@@ -114,7 +114,7 @@ final class FlysystemKmsFactory implements KmsFactoryInterface
     /**
      * @param list<string> $supported
      */
-    private static function validateOptions(Dsn $dsn, array $supported): void
+    private static function validateOptions(#[\SensitiveParameter] Dsn $dsn, array $supported): void
     {
         foreach ($dsn->options as $option => $value) {
             if (!\in_array($option, $supported, true)) {

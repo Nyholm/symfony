@@ -23,7 +23,7 @@ class UnsupportedSchemeException extends InvalidArgumentException
     /**
      * @param list<string> $supportedSchemes
      */
-    public function __construct(Dsn $dsn, array $supportedSchemes = [])
+    public function __construct(#[\SensitiveParameter] Dsn $dsn, array $supportedSchemes = [])
     {
         $message = $supportedSchemes
             ? \sprintf('The "%s" scheme is not supported; supported schemes are: "%s".', $dsn->scheme, implode('", "', $supportedSchemes))

@@ -512,7 +512,7 @@ final class OidcLoginAuthenticator extends AbstractAuthenticator implements Auth
      *
      * @return array<string, mixed>
      */
-    private function fetchUserClaims(string $accessToken, array $idTokenClaims): array
+    private function fetchUserClaims(#[\SensitiveParameter] string $accessToken, array $idTokenClaims): array
     {
         if ('userinfo' === $this->options['user_data_source']) {
             $claims = $this->oidcClient->fetchUserInfo($accessToken);

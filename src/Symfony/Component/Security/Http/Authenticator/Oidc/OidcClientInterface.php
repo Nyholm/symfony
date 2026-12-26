@@ -76,7 +76,7 @@ interface OidcClientInterface
      *
      * @throws AuthenticationException If the userinfo endpoint is missing, cannot be reached or returns an invalid response
      */
-    public function fetchUserInfo(string $accessToken): array;
+    public function fetchUserInfo(#[\SensitiveParameter] string $accessToken): array;
 
     /**
      * Returns the name of the method the client authenticates with at the token endpoint.

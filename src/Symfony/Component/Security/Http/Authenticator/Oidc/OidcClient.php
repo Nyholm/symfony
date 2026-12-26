@@ -153,7 +153,7 @@ final class OidcClient implements OidcClientInterface
         return $tokenResponse;
     }
 
-    public function fetchUserInfo(string $accessToken): array
+    public function fetchUserInfo(#[\SensitiveParameter] string $accessToken): array
     {
         $userInfoEndpoint = $this->endpoint('userinfo_endpoint');
 

@@ -120,7 +120,7 @@ final class AwsKmsFactory implements KmsFactoryInterface
     /**
      * @param list<string> $supported
      */
-    private static function validateOptions(Dsn $dsn, array $supported): void
+    private static function validateOptions(#[\SensitiveParameter] Dsn $dsn, array $supported): void
     {
         foreach ($dsn->options as $option => $value) {
             if (!\in_array($option, $supported, true)) {
@@ -135,7 +135,7 @@ final class AwsKmsFactory implements KmsFactoryInterface
     /**
      * @return array{timeout?: float, max_duration?: float}
      */
-    private static function timeoutOptions(Dsn $dsn): array
+    private static function timeoutOptions(#[\SensitiveParameter] Dsn $dsn): array
     {
         $options = [];
         foreach (['timeout', 'max_duration'] as $option) {

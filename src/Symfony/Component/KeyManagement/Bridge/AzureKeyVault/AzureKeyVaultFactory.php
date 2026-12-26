@@ -107,7 +107,7 @@ final class AzureKeyVaultFactory implements KmsFactoryInterface
         );
     }
 
-    private static function algorithmOption(Dsn $dsn, string $option): string
+    private static function algorithmOption(#[\SensitiveParameter] Dsn $dsn, string $option): string
     {
         $algorithm = $dsn->getOption($option, 'RSA-OAEP-256');
         $supported = 'wrap_algorithm' === $option ? [...self::ALGORITHMS, 'A128KW', 'A192KW', 'A256KW'] : self::ALGORITHMS;
@@ -132,7 +132,7 @@ final class AzureKeyVaultFactory implements KmsFactoryInterface
     /**
      * @param list<string> $supported
      */
-    private static function validateOptions(Dsn $dsn, array $supported): void
+    private static function validateOptions(#[\SensitiveParameter] Dsn $dsn, array $supported): void
     {
         foreach ($dsn->options as $option => $value) {
             if (!\in_array($option, $supported, true)) {
@@ -147,7 +147,7 @@ final class AzureKeyVaultFactory implements KmsFactoryInterface
     /**
      * @return array{timeout?: float, max_duration?: float}
      */
-    private static function timeoutOptions(Dsn $dsn): array
+    private static function timeoutOptions(#[\SensitiveParameter] Dsn $dsn): array
     {
         $options = [];
         foreach (['timeout', 'max_duration'] as $option) {
