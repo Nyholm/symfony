@@ -2414,6 +2414,47 @@ class ObjectNormalizerTest extends TestCase
         $this->assertSame('alice@example.com', $normalizer->denormalize(['email' => 'alice@example.com'], ObjectWithEmail::class, null, $context)->getEmail());
     }
 
+    public function testWritableCacheKeepsContextAndPropertyPathsSeparate()
+    {
+        $object = new class {
+            public function __construct($argument = null)
+            {
+            }
+        };
+        $metadata = new \Symfony\Component\Serializer\Mapping\ClassMetadata($object::class);
+        $metadata->addAttributeMetadata(new \Symfony\Component\Serializer\Mapping\AttributeMetadata('nested.value'));
+        $factory = $this->createMock(ClassMetadataFactoryInterface::class);
+        $factory->expects($this->exactly(2))->method('getMetadataFor')->willReturn($metadata);
+        $normalizer = new ObjectNormalizer($factory);
+        $allowed = new \ReflectionMethod(ObjectNormalizer::class, 'isAllowedAttribute');
+        $context = ['_read_attributes' => false];
+
+        $this->assertTrue($allowed->invoke($normalizer, $object::class, 'argument', null, $context));
+        $this->assertFalse($allowed->invoke($normalizer, $object::class, 'argument', null, $context + ['enable_constructor_extraction' => false]));
+        $this->assertTrue($allowed->invoke($normalizer, $object::class, 'argument', null, $context));
+        $this->assertTrue($allowed->invoke($normalizer, $object::class, 'nested.value', null, $context));
+        $this->assertTrue($allowed->invoke($normalizer, $object::class, 'nested.value', null, $context));
+    }
+
+    public function testWritableCacheDoesNotTreatAPropertyPathAsAnotherClassAttribute()
+    {
+        $first = new class {};
+        $second = new class {
+            public string $field;
+        };
+        $firstClass = __NAMESPACE__.'\\WritableCacheFirst';
+        $secondClass = $firstClass.'::nested.path';
+        class_alias($first::class, $firstClass);
+        class_alias($second::class, $secondClass);
+
+        $allowed = new \ReflectionMethod(ObjectNormalizer::class, 'isAllowedAttribute');
+        $normalizer = new ObjectNormalizer();
+        $context = ['_read_attributes' => false];
+
+        $this->assertTrue($allowed->invoke($normalizer, $secondClass, 'field', null, $context));
+        $this->assertFalse($allowed->invoke($normalizer, $firstClass, 'nested.path::field', null, $context));
+    }
+
     public function testMetadataIsAppliedToTheRightValue()
     {
         $obj = new ObjectWithMetadata();
